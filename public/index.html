@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectrum Outlet – partnerský katalóg</title>
+<style>
+/* VOICE: calm, precise trade tool for partners – the catalogue itself is the hero.
+   IDEA: a printed outlet catalogue on the desk, with the partner's price stickers on top.
+   PICTURE: the real catalogue pages; partner layer (wholesale strip, i, editable prices) floats over them.
+   COLOUR and TYPE: Spectrum Outlet ivory/charcoal, champagne-gold rules, thin spectrum ribbon; Manrope + Inter.
+   LAYOUT: slim sticky tool bar, pages in one centred column, bubbles next to the price you touch. */
+@font-face{font-family:Manrope;font-weight:600;src:url(fonts/manrope-600.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-700.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:800;src:url(fonts/manrope-800.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-600.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#E9E5DC,#141417);--panel:light-dark(#F8F6F1,#1E1E23);--ink:light-dark(#0B0B0F,#F2F0EB);--muted:light-dark(#555960,#A9ADB4);
+  --line:light-dark(#DDD7CA,#34343B);--gold:#D4B67A;--pink:#D63A75;--pinkbg:light-dark(#FDE3EE,#4A1F31);--cta:light-dark(#0B0B0F,#F2F0EB);--ctaink:light-dark(#F8F6F1,#0B0B0F);
+  --spec:linear-gradient(90deg,#FF6B8A,#FFC857 25%,#34D399 50%,#60A5FA 75%,#A78BFA);--wg:linear-gradient(135deg,#E8417E,#FF8A3D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--gold)}
+.bar::before{content:"";display:block;height:3px;background:var(--spec)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:1240px;margin:0 auto;padding:8px max(2vw,12px)}
+.row+.row{padding-top:0}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{height:30px;width:auto}
+.brand h1{font:700 17px/1.1 Manrope,Arial,sans-serif;margin:0}
+.brand small{display:block;font:500 12px Inter;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--cta);color:var(--ctaink)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 13px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.cta{background:var(--cta);color:var(--ctaink);border-color:var(--cta)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.seg button:focus-visible,.pr:focus-visible,.ib:focus-visible,.ttl:focus-visible,.toc:focus-visible,.chip:focus-visible,.fab:focus-visible,.jl button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
+.search{display:flex;gap:6px}
+.search input{width:170px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;background:var(--panel);font-size:16px}
+.stats{font-size:13px;color:var(--muted);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-right:auto;flex:1 1 280px}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stats label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.stats input{width:16px;height:16px;accent-color:#E8417E}
+.wsw{display:inline-block;width:18px;height:12px;border-radius:4px;border:2.5px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--wg) border-box}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--ink);border-radius:99px;padding:2px 4px 2px 10px}
+.fchip button{border:0;background:var(--panel);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer}
+.fbtn{display:inline-flex;align-items:center;gap:7px;border-color:var(--gold)}
+.fbtn svg,.fab svg{width:17px;height:17px;flex:none}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--wg);color:#fff;font:700 12px/1 Inter,Arial,sans-serif}
+.badge[hidden]{display:none}
+.fab{position:fixed;right:14px;bottom:16px;z-index:40;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:0 18px;min-height:52px;background:var(--cta);color:var(--ctaink);font-weight:700;font-size:15px;box-shadow:0 10px 28px rgba(0,0,0,.32);cursor:pointer}
+.fab[hidden]{display:none}
+.bub.fp{width:min(460px,calc(100vw - 20px));overflow:auto;padding-bottom:0}
+.fh{font:700 12px/1.2 Inter,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fh select{font:600 13px Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}
+.jl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jl button{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;min-height:46px;cursor:pointer}
+.jl button:hover{border-color:var(--gold)}
+.jl button b{font:700 14px/1.2 Manrope,Arial,sans-serif}
+.jl button small{color:var(--muted);font-size:12px}
+.jl button.cur{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;min-height:36px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip small{color:var(--muted);font-weight:500;font-size:12px}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--cta);color:var(--ctaink);border-color:var(--cta)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.sg{width:100%;font-size:12px;color:var(--muted);margin-top:4px}
+.rng{position:relative;height:30px;margin:2px 4px 0}
+.rng::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:4px;background:var(--line)}
+.rng i{position:absolute;top:13px;height:4px;border-radius:4px;background:var(--gold)}
+.rng input{position:absolute;left:0;width:100%;top:0;height:30px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rng input::-webkit-slider-runnable-track{background:none;height:30px}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:24px;height:24px;margin-top:3px;border-radius:50%;background:var(--cta);border:4px solid var(--panel);box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:grab}
+.rng input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--cta);border:4px solid var(--panel);box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:grab}
+.rng input::-moz-range-track{background:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ck{display:flex;gap:9px;align-items:center;min-height:38px;cursor:pointer;font-size:14px}
+.ck input{width:18px;height:18px;accent-color:var(--cta);flex:none}
+.fp .acts{position:sticky;bottom:0;background:var(--panel);padding:10px 0 14px;margin-top:12px;border-top:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13px;margin-top:8px}
+
+.help{max-width:1240px;margin:0 auto;padding:0 max(2vw,12px) 10px;font-size:14px;color:var(--muted)}
+.help summary{cursor:pointer;color:var(--ink);font-weight:600;width:max-content}
+.help ol{margin:6px 0 0;padding-left:20px;max-width:78ch}
+.doc{max-width:920px;margin:22px auto 60px;padding:0 10px;display:grid;gap:22px}
+.page{position:relative;aspect-ratio:210/297;scroll-margin-top:calc(var(--hh,0px) + 14px);container-type:inline-size;background:#F8F6F1;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.page>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.pno{position:absolute;right:-2px;top:-20px;font-size:12px;color:var(--muted)}
+.o{position:absolute}
+.pr{font:800 1.932cqw/1.365 Manrope,Arial,sans-serif;color:#0B0B0F;background:none;border:0;padding:0;white-space:nowrap;text-align:left;cursor:pointer;border-radius:.4cqw}
+/* partner mode: line-height 1 puts the baseline .883em below the line top (was 1.066em); padding gives .25em above the cap height and .33em below the baseline (room for the comma); margins keep the digits exactly where the catalogue prints them */
+.pr::before{content:"";position:absolute;inset:-.2em -.35em}
+[data-mode=partner] .pr{line-height:1;padding:.087em .3em .213em;margin:calc(.096em - 1.5px) 0 0 calc(-.3em - 1.5px);border:1.5px solid transparent;border-radius:.45em;text-decoration:underline dotted .14cqw #B8975A;text-underline-offset:.45cqw}
+[data-mode=partner] .pr:hover{background:rgba(212,182,122,.25)}
+[data-mode=partner][data-mark=on] .pr.wn{color:#B4245D;text-decoration:none;background:linear-gradient(90deg,#FCE6EE,#FFF0E6) padding-box,linear-gradient(90deg,#E8417E,#FF8A3D) border-box}
+.cbx{pointer-events:none;z-index:3;border-radius:1.1cqw}
+.cbx::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:.36cqw;background:var(--wg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;display:none}
+[data-mode=partner][data-mark=on] .cbx.w::before{display:block}
+[data-mode=partner][data-mark=on] .cbx.w{filter:drop-shadow(0 0 .4cqw rgba(232,65,126,.38))}
+.cbx::after{content:"";position:absolute;inset:.33cqw;border-radius:.76cqw;background:rgba(248,246,241,.8);display:none}
+.cbx.dim::after{display:block}
+.page.off{display:none}
+.vsel{align-items:center}.vsel .vl{font-size:13px;font-weight:600;color:var(--muted);padding:0 6px 0 10px}
+.vsel button{padding:7px 12px;min-width:38px}
+.doc.gv{max-width:var(--gmax,960px)}.doc.gv[data-cols="1"]{--gmax:480px}.doc.gv[data-cols="2"]{--gmax:780px}
+.gsec{scroll-margin-top:calc(var(--hh,0px) + 14px)}.gsec[hidden]{display:none}
+/* product grid sits on the catalogue's ivory paper with its header, footer and spectrum edge, in light and dark mode alike */
+.gsec{position:relative;overflow:hidden;background:#F8F6F1;color:#0B0B0F;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12);padding:clamp(14px,3.6vw,30px) clamp(12px,3.2vw,28px) 0}
+.shd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1.5px solid #D4B67A;padding-bottom:clamp(8px,1.6vw,12px);margin-bottom:clamp(12px,3vw,22px)}
+.shd img{height:clamp(22px,5.6vw,38px);width:auto;display:block;flex:none}
+.shr{text-align:right;min-width:0}
+.shr small{display:block;font:500 clamp(8.5px,2.2vw,11px)/1.2 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#555960}
+.shr h2{margin:3px 0 0;font:700 clamp(16px,4.4vw,25px)/1.15 Manrope,Arial,sans-serif;color:#0B0B0F}
+.shr h2 span{font:400 clamp(10px,2.5vw,13px)/1 Inter,Arial,sans-serif;color:#555960;margin-left:6px;white-space:nowrap}
+.sft{display:flex;justify-content:space-between;gap:10px;font:500 clamp(8.5px,2.2vw,11px)/1.35 Inter,Arial,sans-serif;letter-spacing:.04em;color:#555960;padding:clamp(12px,3vw,20px) 0 calc(clamp(12px,3vw,20px) + 7px)}
+.sft i{font-style:italic;color:#0B0B0F;letter-spacing:0}
+.sedge{position:absolute;left:0;right:0;bottom:0;height:clamp(5px,1.2vw,8px);background:var(--spec)}
+.gc{box-shadow:0 1px 2px rgba(11,11,15,.06)}
+.ggrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px}.doc.gv[data-cols="3"] .ggrid{gap:8px}
+.gc{position:relative;background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.07),0 6px 18px rgba(0,0,0,.06);container-type:inline-size;display:flex;flex-direction:column;color:#0B0B0F;scroll-margin-top:calc(var(--hh,0px) + 14px)}
+.gc[hidden]{display:none}
+.gph{position:relative;aspect-ratio:43.125/51;background:#EDEAE3;border-radius:10px 10px 0 0;overflow:hidden}
+.gph img{width:100%;height:100%;object-fit:cover;display:block}
+.gtx{padding:6cqi 6.5cqi 6.5cqi;display:flex;flex-direction:column;flex:1}
+.glbl{display:flex;justify-content:space-between;gap:6px;font:600 clamp(8px,4.4cqi,12px)/1.25 Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#555960}
+.glbl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glbl i{font-style:normal;font-weight:500;letter-spacing:.03em;color:#9AA0A6;white-space:nowrap}
+.gnm{font:700 clamp(11.5px,7.4cqi,19px)/1.2 Manrope,Arial,sans-serif;margin-top:2cqi}
+.gdt{font:400 clamp(10px,5.4cqi,14px)/1.3 Inter,Arial,sans-serif;color:#555960;margin-top:1cqi;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gsz{font:500 clamp(10px,5.4cqi,14px)/1.3 Inter,Arial,sans-serif;margin-top:1.2cqi}
+.gpb{margin-top:auto;padding-top:4cqi;display:flex;flex-direction:column;align-items:flex-start}
+@container (max-width:150px){.gdt{display:none}.glbl i{display:none}}
+.gv .lbl{display:block;max-width:100%;font:600 clamp(8px,4.2cqi,12px)/1.25 Manrope,Arial,sans-serif;margin-bottom:1.5cqi}
+.gv .pr{position:relative;font:800 clamp(14px,10cqi,26px)/1.2 Manrope,Arial,sans-serif}
+[data-mode=partner] .gv .pr{text-underline-offset:.22em;text-decoration-thickness:1.5px}
+.gv .strip{position:absolute;left:0;bottom:0;right:max(13cqi,24px);height:max(13cqi,24px);padding:0 2.5cqi 0 4cqi;gap:4px}
+.gv .strip span{font-size:clamp(7.5px,3.9cqi,11px)}.gv .strip b{font-size:clamp(11px,7cqi,18px)}
+.gv .ib{position:absolute;right:0;bottom:0;width:max(13cqi,24px);height:max(13cqi,24px)}
+.gv .ib i{width:max(8cqi,15px);height:max(8cqi,15px);font-size:max(4.6cqi,9px)}
+.gv .cbx{position:absolute;inset:-4px;border-radius:14px}.gv .cbx::before{padding:3px}.gv .cbx::after{inset:4px;border-radius:10px}
+[data-mode=partner][data-mark=on] .gv .cbx.w{filter:drop-shadow(0 0 5px rgba(232,65,126,.38))}
+.gv .ltdb{position:absolute;left:4.5cqi;top:4.5cqi;display:flex;align-items:center;gap:2.6cqi;background:rgba(11,11,15,.88);color:#F8F6F1;border-radius:2.6cqi;padding:2.2cqi 2.6cqi 2.2cqi 3.4cqi;text-align:left}
+.gl-t{display:flex;flex-direction:column;line-height:1.15}
+.gl-t b{font:800 clamp(7px,4.1cqi,11px)/1.2 Manrope,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#D4B67A;white-space:nowrap}
+.gl-t span{font:500 clamp(7px,3.9cqi,10.5px)/1.2 Inter,Arial,sans-serif;white-space:nowrap}
+.gl-i{width:clamp(11px,6cqi,16px);height:clamp(11px,6cqi,16px);border-radius:50%;background:#D4B67A;color:#0B0B0F;font:800 clamp(7.5px,4cqi,10.5px)/1 Manrope,Arial,sans-serif;display:grid;place-items:center;flex:none}
+.ltdb{background:none;border:0;padding:0;cursor:help;border-radius:.6cqw;z-index:5}
+.ltdb:hover,.ltdb:focus-visible,.ltdb.open{box-shadow:0 0 0 2px #D4B67A}
+.ltdt{display:none;position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:min(270px,calc(100vw - 16px));background:#0B0B0F;color:#F8F6F1;font:500 12.5px/1.45 Inter,Arial,sans-serif;text-align:left;padding:9px 11px;border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.3);white-space:normal;letter-spacing:0;text-transform:none}
+.ltdt b{color:#D4B67A;font-weight:700}
+.ltdb:hover .ltdt,.ltdb:focus-visible .ltdt,.ltdb.open .ltdt{display:block}
+.toc{background:none;border:0;padding:0;cursor:pointer;border-radius:.6cqw}
+.toc:hover{background:rgba(212,182,122,.2)}
+.tocn{position:absolute;right:12%;top:50%;transform:translateY(-50%);font:700 .95cqw/1 Manrope,Arial,sans-serif;color:#0B0B0F;background:#EFE4CB;border-radius:99px;padding:.35cqw .8cqw;white-space:nowrap}
+.tocn[hidden]{display:none}
+[data-mode=customer] .pr{cursor:default;pointer-events:none}
+.pr.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{box-shadow:0 0 0 .8cqw rgba(214,58,117,.45)}100%{box-shadow:0 0 0 0 rgba(214,58,117,0)}}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:.5cqw;padding:0 .6cqw 0 1.3cqw;background:rgba(11,11,15,.86);color:#F8F6F1}
+.strip span{font:600 .74cqw/1 Manrope,Arial,sans-serif;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip b{font:800 1.32cqw/1 Manrope,Arial,sans-serif;white-space:nowrap}
+.ib{display:grid;place-items:center;background:rgba(11,11,15,.86);border:0;padding:0;cursor:pointer}
+.ib i{display:grid;place-items:center;width:2.25cqw;height:2.25cqw;border-radius:50%;background:#F8F6F1;color:#0B0B0F;font:800 1.2cqw/1 Manrope,Arial,sans-serif;font-style:normal}
+.ib:hover i,.ib[aria-expanded=true] i{background:#D4B67A}
+.lbl{font:600 .84cqw/1.2 Manrope,Arial,sans-serif;color:#555960;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl.warn{color:#C42A63}
+[data-mode=customer] .partner{display:none}
+.ttl{left:0;width:100%;text-align:center;font:700 4.2cqw/1.366 Manrope,Arial,sans-serif;letter-spacing:-.01em;color:#0B0B0F;background:none;border:0;padding:0;cursor:pointer}
+[data-mode=partner] .ttl:hover{text-decoration:underline .2cqw #D4B67A;text-underline-offset:.8cqw}
+.tip{position:absolute;left:50%;transform:translateX(-50%);font:600 1.1cqw/1.3 Inter,Arial,sans-serif;color:#555960;white-space:nowrap}
+.cinfo{font:400 1.176cqw/1.21 Inter,Arial,sans-serif;color:#555960;white-space:nowrap}
+.bub{position:fixed;z-index:50;width:min(380px,calc(100vw - 20px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:14px 16px;font-size:14px}
+.bub[hidden]{display:none}
+#pb{z-index:52}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}.rrow .btn.sm{margin-top:0}
+.glink{font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.glink[hidden]{display:none}
+.bub h3{font:700 16px/1.25 Manrope,Arial,sans-serif;margin:0 28px 2px 0}
+.bub .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+.bub .x{position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);border-radius:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--muted)}.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.f{display:grid;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
+.f .in{display:flex;gap:6px}
+.f input,.f select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;background:var(--bg);color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.f select{width:auto;flex:none}
+.big input{font:800 20px Manrope,Arial,sans-serif}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.warnline{color:var(--pink);font-weight:600}
+.err{color:var(--pink);font-size:13px;min-height:0}
+.acts{display:flex;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.info a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;overflow-wrap:anywhere}
+.info p{margin:8px 0 0;line-height:1.45}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(11,11,15,.45);display:grid;place-items:center;padding:12px}
+.modal[hidden]{display:none}
+.card{width:min(520px,100%);background:var(--panel);color:var(--ink);border-radius:14px;border-top:3px solid var(--gold);padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:calc(100vh - 24px);overflow:auto}
+.card h2{font:700 20px/1.2 Manrope,Arial,sans-serif;margin:0 0 4px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt input{margin-top:4px;width:18px;height:18px}
+.opt b{display:block}.opt small{color:var(--muted)}
+.opt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;width:0;background:var(--spec)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;background:var(--cta);color:var(--ctaink);padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast[hidden]{display:none}
+.loading{text-align:center;color:var(--muted);padding:60px 0}
+body:not(.unl) .ponly{display:none!important}
+body.unl .conly{display:none!important}
+body:not(.unl) .ttl{cursor:default}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+a.btn.cta{color:var(--ctaink)}
+.f textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Arial,sans-serif;resize:vertical}
+#lg .f input{font-size:16px}
+@media(max-width:600px){.bar{position:static}.brand h1{font-size:15px}.search input{width:120px}.bub{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-height:75vh;overflow:auto}.fp{max-height:86vh!important}.jl button b{font-size:13px}.g3{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.pr.flash{animation:none}}
+</style>
+</head>
+<body data-mode="partner" data-mark="on">
+<header class="bar">
+  <div class="row">
+    <div class="brand"><img src="logo.png" alt="Spectrum Outlet"><div><h1 id="hT">Outletový katalóg</h1><small id="hS">Spectrum Outlet · December 2026</small></div></div>
+    <div class="seg" role="group" aria-label="Pohľad"><button id="mP" aria-pressed="false" aria-haspopup="dialog">Partner</button><button id="mC" aria-pressed="true">Zákazník</button></div>
+    <button class="btn ponly" id="outBtn">Odhlásiť</button>
+    <button class="btn cta" id="expBtn">Exportovať…</button>
+  </div>
+  <div class="row">
+    <div class="stats" id="stats">Načítavam…</div>
+    <button class="btn ponly" id="curBtn">Mena: EUR</button>
+    <button class="btn ponly" id="bulkBtn">Hromadná úprava</button>
+    <div class="seg vsel" role="group" aria-label="Produkty v riadku"><span class="vl">V riadku</span><button type="button" data-view="1" aria-pressed="false">1</button><button type="button" data-view="2" aria-pressed="false">2</button><button type="button" data-view="3" aria-pressed="false">3</button><button type="button" data-view="4" aria-pressed="false" title="4 v riadku – strany katalógu ako v PDF">4</button></div>
+    <form class="search" id="sForm"><input id="sIn" type="search" placeholder="ID alebo značka" aria-label="Hľadať produkt"><button class="btn">Nájsť</button></form>
+    <button class="btn ponly" id="undoBtn" disabled>Späť</button>
+    <button class="btn fbtn" id="fltBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4h15M5.5 10h9M8.5 16h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Kategórie a filtre<span class="badge" id="fltBadge" hidden></span></button>
+  </div>
+  <details class="help"><summary>Ako to funguje</summary><ol class="conly">
+    <li>Na titulnej strane kliknite na kategóriu v obsahu a prejdete na jej prvú stranu. Tlačidlo <b>Kategórie a filtre</b> (na mobile plávajúce tlačidlo vpravo dole) ponúka filtre podľa kategórie, veľkosti a ceny.</li>
+    <li>Produkty s označením <b>Limitovaná edícia</b> sú dostupné len na objednávku – podrobnosti zobrazíte prejdením myšou alebo ťuknutím na označenie.</li>
+    <li>Prepínačom <b>V riadku</b> zvolíte 1 až 4 produkty v riadku; 4 zobrazí strany katalógu presne ako v PDF.</li>
+    <li>Pri objednávke uveďte ID produktu. Katalóg si môžete stiahnuť cez <b>Exportovať</b> ako PDF alebo JPG.</li>
+    <li>Obchodní partneri sa prihlásia tlačidlom <b>Partner</b>. Ak máte záujem o spoluprácu, v tom istom okne nájdete tlačidlo <b>Chcem sa stať partnerom</b>.</li></ol><ol class="ponly">
+    <li>Kliknite na predajnú cenu produktu. V bubline ju zmeníte priamo, alebo cez prirážku, maržu či pridanú hodnotu k Vašej veľkoobchodnej cene. Zmena meny prepočíta celý katalóg; tlačidlo <b>Načítať aktuálny kurz</b> doplní referenčný kurz Európskej centrálnej banky a odkaz <b>Porovnať na Google</b> otvorí prevod v novom okne.</li>
+    <li>Tmavý pásik pod fotkou ukazuje Vašu veľkoobchodnú cenu, ikona <b>i</b> verejné ceny, zdroje a poznámku k prieskumu. Prejdením myšou sa údaje zobrazia len na chvíľu; po kliknutí na <b>i</b> zostanú otvorené, kým ich nezavriete krížikom.</li>
+    <li>Kliknutím na nadpis „Veľkoobchodný katalóg“ na titulnej strane (alebo na „Zákazník“ hore) uvidíte katalóg tak, ako ho uvidia zákazníci.</li>
+    <li>Na titulnej strane kliknite na kategóriu v obsahu a prejdete na jej prvú stranu. Tlačidlo <b>Kategórie a filtre</b> (na mobile plávajúce tlačidlo vpravo dole) otvorí kategórie a filtre podľa veľkosti, ceny a stavu. Produkty mimo filtra sa stlmia a strany bez výsledkov sa skryjú.</li>
+    <li>Produkty s označením <b>Limitovaná edícia</b> sú dostupné len na objednávku – podrobnosti zobrazíte prejdením myšou alebo ťuknutím na označenie.</li>
+    <li>Ružovo-oranžový rámik označuje produkt, ktorého predajná cena je vyššia ako najnižšia verejná cena. Zvýraznenie samotnej ceny zmizne po kliknutí na ňu, rámik zostane, kým cenu neznížite na najnižšiu verejnú cenu alebo pod ňu. Upozornenia vypnete prepínačom v hornej lište.</li>
+    <li>Export (PDF na tlač so spadávkou a orezovými značkami, digitálne PDF, JPG) má vždy podobu katalógu pre zákazníkov – bez veľkoobchodných údajov.</li>
+    <li>Úpravy sa ukladajú len v tomto prehliadači. Odkaz na aplikáciu posielajte len partnerom; zákazníkom posielajte exportované súbory.</li></ol></details>
+</header>
+<main class="doc" id="doc"><p class="loading" id="loading">Načítavam katalóg…</p></main>
+
+<div class="bub" id="pb" hidden role="dialog" aria-label="Úprava ceny">
+  <button class="x" data-close aria-label="Zavrieť">×</button>
+  <h3 id="pbT"></h3><div class="sub" id="pbS"></div>
+  <div class="kv"><span>Vaša veľkoobchodná cena</span><b id="pbW"></b></div>
+  <div class="kv"><span>Odporúčaná najnižšia cena</span><b id="pbSug"></b></div>
+  <label class="f big">Predajná cena<div class="in"><input id="pbP" inputmode="decimal" autocomplete="off"><select id="pbC" aria-label="Mena"></select></div></label>
+  <div id="pbCurX" hidden>
+    <div class="g3" style="grid-template-columns:1fr 1fr"><label class="f" id="pbSymL">Symbol meny<input id="pbSym" maxlength="6"></label><label class="f">Kurz: 1 € =<input id="pbR" inputmode="decimal" placeholder="napr. 25,2"></label></div>
+    <div class="rrow"><button type="button" class="btn sm" data-rate="pb">Načítať aktuálny kurz</button><a class="glink" id="pbGl" target="_blank" rel="noopener" href="https://www.google.com/search?q=1+EUR+to+CZK">Porovnať na Google ↗</a></div>
+    <div class="note" id="pbRN"></div>
+    <div class="note">Mena a kurz platia pre celý katalóg.</div>
+  </div>
+  <div class="g3"><label class="f">Prirážka %<input id="pbM" inputmode="decimal"></label><label class="f">Marža %<input id="pbG" inputmode="decimal"></label><label class="f">Pridaná hodnota<input id="pbA" inputmode="decimal"></label></div>
+  <div class="err" id="pbE"></div>
+  <p class="note" id="pbPub"></p><button class="btn sm" id="pbLo" hidden></button>
+  <div class="acts"><button class="btn" id="pbRe">Obnoviť odporúčanú</button><button class="btn cta" id="pbOk">Hotovo</button></div>
+</div>
+
+<div class="bub info" id="ib" hidden role="dialog" aria-label="Prieskum verejných cien"><button class="x" data-close aria-label="Zavrieť">×</button><div id="ibC"></div></div>
+
+<div class="bub" id="cb" hidden role="dialog" aria-label="Mena katalógu">
+  <button class="x" data-close aria-label="Zavrieť">×</button><h3>Mena katalógu</h3>
+  <div class="sub">Ceny sa prepočítajú z eur zadaným kurzom. Vaše upravené ceny ostanú zachované.</div>
+  <label class="f">Mena<select id="cbC"></select></label>
+  <div class="g3" style="grid-template-columns:1fr 1fr"><label class="f" id="cbSymL">Symbol meny<input id="cbSym" maxlength="6"></label><label class="f">Kurz: 1 € =<input id="cbR" inputmode="decimal" placeholder="napr. 25,2"></label></div>
+  <div class="rrow"><button type="button" class="btn sm" data-rate="cb">Načítať aktuálny kurz</button><a class="glink" id="cbGl" target="_blank" rel="noopener" href="https://www.google.com/search?q=1+EUR+to+CZK">Porovnať na Google ↗</a></div>
+  <div class="note" id="cbRN"></div>
+  <div class="err" id="cbE"></div>
+  <div class="acts"><span></span><button class="btn cta" id="cbOk">Použiť</button></div>
+</div>
+
+<div class="bub" id="bb" hidden role="dialog" aria-label="Hromadná úprava">
+  <button class="x" data-close aria-label="Zavrieť">×</button><h3>Hromadná úprava cien</h3>
+  <div class="sub">Výpočet z Vašej veľkoobchodnej ceny každého produktu.</div>
+  <label class="f">Produkty<select id="bbS"></select></label>
+  <label class="f">Spôsob<select id="bbM"><option value="m">Prirážka %</option><option value="g">Marža %</option><option value="a">Pridaná hodnota</option><option value="r">Obnoviť odporúčané ceny</option></select></label>
+  <label class="f" id="bbVL">Hodnota<input id="bbV" inputmode="decimal" placeholder="napr. 40"></label>
+  <div class="err" id="bbE"></div>
+  <div class="acts"><span class="note" id="bbN"></span><button class="btn cta" id="bbOk">Použiť</button></div>
+</div>
+
+<div class="bub" id="lg" hidden role="dialog" aria-label="Prihlásenie partnera">
+  <button class="x" data-close aria-label="Zavrieť">×</button><h3>Prihlásenie partnera</h3>
+  <div class="sub">Po zadaní hesla uvidíte veľkoobchodné ceny, prieskum verejných cien a môžete upravovať predajné ceny.</div>
+  <form id="lgF"><label class="f">Heslo<div class="in"><input id="lgP" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button class="btn cta" id="lgGo">Prihlásiť</button></div></label>
+    <label class="ck"><input type="checkbox" id="lgR" checked>Zapamätať v tomto prehliadači</label>
+    <div class="err" id="lgE" role="alert"></div></form>
+  <div class="acts" style="align-items:center"><span class="note" style="margin:0">Ešte nie ste naším partnerom?</span><button type="button" class="btn" id="lgJoin">Chcem sa stať partnerom</button></div>
+</div>
+<div class="modal" id="pf" hidden role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="card">
+  <h2 id="pfH">Chcem sa stať partnerom</h2>
+  <form id="pfF" novalidate>
+    <div class="note">Nechajte nám kontakt a ozveme sa Vám s ponukou veľkoobchodnej spolupráce.</div>
+    <label class="f">Meno a priezvisko alebo firma<input id="pfN" autocomplete="name" maxlength="120"></label>
+    <label class="f">Telefón<input id="pfT" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></label>
+    <label class="f">E-mail<input id="pfM" type="email" autocomplete="email" maxlength="120"></label>
+    <div class="err" id="pfE" role="alert"></div>
+    <div class="note">Údaje použijeme len na to, aby sme Vás kontaktovali.</div>
+    <div class="acts"><button type="button" class="btn" data-pfclose>Zavrieť</button><button class="btn cta" id="pfGo">Pokračovať</button></div>
+  </form>
+  <div id="pfS" hidden>
+    <p class="note">Posledný krok: správu odošlite zo svojho e-mailu. Pripravená je pre <b id="pfTo"></b> – stačí ju odoslať.</p>
+    <div class="rrow"><a class="btn cta" id="pfMail" target="_blank" rel="noopener">Otvoriť v e-mailovej aplikácii</a><a class="btn" id="pfGm" target="_blank" rel="noopener">Odoslať cez Gmail ↗</a></div>
+    <label class="f" style="margin-top:12px">Ak sa nič neotvorí, skopírujte tento text a pošlite ho na uvedenú adresu:<textarea id="pfTxt" readonly rows="8"></textarea></label>
+    <div class="acts"><button type="button" class="btn" id="pfCp">Kopírovať text</button><button type="button" class="btn" id="pfBack">Upraviť údaje</button><button type="button" class="btn cta" data-pfclose>Hotovo</button></div>
+  </div>
+</div></div>
+<div class="bub fp" id="fp" hidden role="dialog" aria-label="Kategórie a filtre">
+  <button class="x" data-close aria-label="Zavrieť">×</button><h3>Kategórie a filtre</h3>
+  <div class="fh" style="margin-top:10px">Zobrazenie – produkty v riadku</div><div class="seg vsel" role="group" aria-label="Produkty v riadku"><span class="vl">V riadku</span><button type="button" data-view="1" aria-pressed="false">1</button><button type="button" data-view="2" aria-pressed="false">2</button><button type="button" data-view="3" aria-pressed="false">3</button><button type="button" data-view="4" aria-pressed="false" title="4 v riadku – strany katalógu ako v PDF">4</button></div>
+  <div class="fh">Prejsť na kategóriu</div><div class="jl" id="fpJ"></div>
+  <div class="fh">Filter: kategória</div><div class="chips" id="fpSec"></div>
+  <div class="fh">Filter: veľkosť</div><div class="chips" id="fpSz"></div>
+  <div class="fh"><span>Filter: cena</span><select id="fpB" class="ponly" aria-label="Ktorá cena"><option value="s">predajná cena</option><option value="w">veľkoobchodná cena</option></select></div>
+  <div class="rng" id="fpRng"><i id="fpTrk"></i><input type="range" id="fpLoR" aria-label="Cena od"><input type="range" id="fpHiR" aria-label="Cena do"></div>
+  <div class="g2"><label class="f" id="fpLoL">Od<input id="fpLo" inputmode="decimal" autocomplete="off"></label><label class="f" id="fpHiL">Do<input id="fpHi" inputmode="decimal" autocomplete="off"></label></div>
+  <div class="fh">Filter: zobrazenie</div>
+  <label class="ck ponly"><input type="checkbox" id="fpW"><span id="fpWT">Len s upozornením na cenu</span></label>
+  <label class="ck ponly"><input type="checkbox" id="fpE"><span id="fpET">Len upravené ceny</span></label>
+  <label class="ck"><input type="checkbox" id="fpH" checked>Skryť strany bez výsledkov</label>
+  <div class="acts"><button class="btn" id="fpClr">Zrušiť filtre</button><button class="btn cta" id="fpGo">Zobraziť</button></div>
+</div>
+<button class="fab" id="fab" hidden aria-label="Kategórie a filtre"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4h15M5.5 10h9M8.5 16h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>Kategórie<span class="badge" id="fabBadge" hidden></span></button>
+
+<div class="modal" id="ex" hidden role="dialog" aria-modal="true" aria-labelledby="exH"><div class="card">
+  <h2 id="exH">Export katalógu</h2>
+  <div class="note">Export má vždy podobu katalógu pre zákazníkov: nadpis „Outletový katalóg“, Vaše predajné ceny, bez veľkoobchodných cien a nápovedy.</div>
+  <label class="opt"><input type="radio" name="fmt" value="print" checked><span><b>PDF na tlač</b><small>A4, spadávka 3 mm, rohové orezové značky, 300 dpi</small></span></label>
+  <label class="opt"><input type="radio" name="fmt" value="pdf"><span><b>Digitálne PDF</b><small>A4 na e-mail a web</small></span></label>
+  <label class="opt"><input type="radio" name="fmt" value="jpg"><span><b>JPG – progresívny</b><small>Jedna strana ako .jpg, viac strán ako .zip</small></span></label>
+  <div class="g3" style="margin-top:6px">
+    <label class="f">Strany<select id="exPg"><option value="all">Všetky (1–20)</option><option value="cur">Aktuálna strana</option><option value="rng">Rozsah…</option><option value="flt" id="exPgF">Titulná + strany podľa filtra</option></select></label>
+    <label class="f" id="exFL" hidden>Od<input id="exF" inputmode="numeric" value="1"></label>
+    <label class="f" id="exTL" hidden>Do<input id="exT" inputmode="numeric" value="20"></label>
+  </div>
+  <label class="f" id="exDL" hidden>Rozlíšenie<select id="exD"><option value="150">150 dpi – menší súbor</option><option value="200" selected>200 dpi – odporúčané</option><option value="300">300 dpi – najvyššia kvalita</option></select></label>
+  <div class="prog" id="exPr" hidden><i></i></div>
+  <div class="note" id="exMsg"></div>
+  <div class="acts"><button class="btn" id="exNo">Zavrieť</button><button class="btn cta" id="exGo">Exportovať</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="jpegenc.js"></script>
+<script src="exportlib.js"></script>
+<script>
+{
+const L = {"title":{"x0":67.654,"x1":142.533,"y0":104.262,"y1":116.309,"base":113.664,"size":25.0},
+  "info":{"x":34.0,"base":225.965,"y0":223.572,"y1":226.56,"size":7.0},"pages":23,
+  "sections":[["Dámske oblečenie",99,2],["Pánske oblečenie",14,11],["Dámska a unisex obuv",45,13],["Pánska obuv",7,17],["Detský sortiment",8,18],["Doplnky",22,19],["Bielizeň a ponožky",16,21],["Parfumy",10,23]],
+  "toc":{"x0":34.0,"x1":176.0,"y":[151.25,159.62,167.98,176.34,184.7,193.07,201.43,209.79,218.15]},
+  "ltd":{"dx":2.0,"dy":2.0,"w":26.99,"h":6.52}};
+const PT = 25.4 / 72, KEY = 'spectrum-partner-katalog-v1';
+const CURS = [['EUR','€',2,'Euro (€)'],['CZK','Kč',0,'Česká koruna (Kč)'],['PLN','zł',2,'Poľský zlotý (zł)'],['HUF','Ft',0,'Maďarský forint (Ft)'],
+  ['CHF','CHF',2,'Švajčiarsky frank (CHF)'],['USD','USD',2,'Americký dolár (USD)'],['GBP','GBP',2,'Britská libra (GBP)'],['X','',2,'Iná mena…']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const pct = (v, w) => (v / w * 100).toFixed(4) + '%';
+let P = [], byId = {}, S = {mode: 'customer', mark: true, cur: {code: 'EUR', sym: '€', dec: 2, rate: 1}, edits: {}, ack: {}}, hist = [], curPage = 1, DL;
+const CNT = {e: 0, w: 0}; let SECP = [], SIZES = [];
+
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S.view = d.view; S.edits = d.edits || {}; if (d.cur && d.cur.rate > 0) S.cur = d.cur; S.mark = d.mark !== false; S.ack = d.ack || {}; } } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({edits: S.edits, cur: S.cur, mark: S.mark, ack: S.ack, view: S.view})); } catch (e) {} }
+function snap() { hist.push(JSON.stringify({edits: S.edits, cur: S.cur})); if (hist.length > 60) hist.shift(); $('#undoBtn').disabled = false; }
+function undo() { if (!hist.length) return; const s = JSON.parse(hist.pop()); S.edits = s.edits; if (s.cur.code !== S.cur.code || s.cur.rate !== S.cur.rate) F.lo = F.hi = null; S.cur = s.cur; $('#undoBtn').disabled = !hist.length; save(); refresh(); toast('Zmena vrátená'); }
+
+const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+function fmt(v, cur = S.cur, dec = cur.dec) {
+  const neg = v < 0, [i, f] = Math.abs(v).toFixed(dec).split('.');
+  const g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (neg ? '−' : '') + g + (dec ? ',' + f : '') + (cur.sym ? ' ' + cur.sym : '');
+}
+const fmtN = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',').replace(/,0+$/, '');
+function num(s) { const t = String(s).replace(/[\s  ]/g, '').replace(/[^\d,.\-−]/g, '').replace('−', '-').replace(',', '.'); return t === '' || t === '-' ? NaN : parseFloat(t); }
+const eurOf = p => (S.edits[p.id] != null ? S.edits[p.id] : p.s);
+const disp = p => round(eurOf(p) * S.cur.rate, S.cur.dec);
+const wDisp = p => p.w * S.cur.rate;
+const edited = p => S.edits[p.id] != null && Math.abs(S.edits[p.id] - p.s) > 0.004;
+const warn = p => UNL && eurOf(p) > p.lo + 0.004;
+/* ---------- partner sign-in: partner fields are AES-GCM encrypted with a key derived from the password ---------- */
+let UNL = false, ENC = null;
+const KEYK = 'spectrum-partner-kluc-v1', PKEYS = ['w', 'lo', 'hi', 'loS', 'hiS', 'loU', 'hiU', 'match', 'model', 'note'];
+const b64d = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const b64e = u => { let t = ''; u.forEach(c => t += String.fromCharCode(c)); return btoa(t); };
+async function encFile() { if (!ENC) { const r = await fetch('data/partner.enc.json', {cache: 'no-store'}); if (!r.ok) throw new Error('údaje partnera ' + r.status); ENC = await r.json(); } return ENC; }
+async function openWith(key, e) {
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64d(e.iv)}, key, b64d(e.ct));
+  const d = JSON.parse(new TextDecoder().decode(pt)); P.forEach(p => { if (d[p.id]) Object.assign(p, d[p.id]); }); UNL = true;
+}
+async function unlock(pw, remember) {
+  const e = await encFile();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: b64d(e.salt), iterations: e.iter}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  await openWith(key, e);
+  try { if (remember) localStorage.setItem(KEYK, JSON.stringify({salt: e.salt, k: b64e(new Uint8Array(await crypto.subtle.exportKey('raw', key)))})); else localStorage.removeItem(KEYK); } catch (x) {}
+}
+async function autoUnlock() {
+  let st = null; try { st = JSON.parse(localStorage.getItem(KEYK) || 'null'); } catch (x) {}
+  if (!st) return false;
+  try { const e = await encFile(); if (e.salt !== st.salt) throw new Error('nové heslo'); await openWith(await crypto.subtle.importKey('raw', b64d(st.k), {name: 'AES-GCM'}, false, ['decrypt']), e); return true; }
+  catch (x) { try { localStorage.removeItem(KEYK); } catch (y) {} return false; }
+}
+function lock() {
+  P.forEach(p => PKEYS.forEach(k => delete p[k])); UNL = false; S.mode = 'customer';
+  try { localStorage.removeItem(KEYK); } catch (x) {}
+  if (F.basis === 'w') { F.basis = 's'; F.lo = F.hi = null; } F.warn = F.edited = false;
+  closeAll(null, true); refresh(); toast('Odhlásené – zobrazuje sa katalóg pre zákazníkov');
+}
+function lgOpen(a) { closeAll('#lg', true); $('#lgE').textContent = ''; place($('#lg'), a); $('#lgP').focus(); }
+const LEAD_TO = () => ['tomas.media', 'gmail.com'].join('@');
+function pfOpen() { closeAll(null, true); $('#pfF').hidden = false; $('#pfS').hidden = true; $('#pfE').textContent = ''; $('#pf').hidden = false; $('#pfN').focus(); }
+function setPrice(p, d) { const e = d / S.cur.rate; if (Math.abs(e - p.s) < 0.0005) delete S.edits[p.id]; else S.edits[p.id] = e; }
+const infoText = () => 'Všetky ceny sú uvedené v ' + (S.cur.code === 'X' ? (S.cur.sym || 'uvedenej mene') : S.cur.code) + '. Pri objednávke uveďte ID produktu.';
+const pos = (x, y, w, h) => `left:${pct(x, 210)};top:${pct(y, 297)};width:${pct(w, 210)};height:${pct(h, 297)}`;
+
+const SECCAT = ['Móda a oblečenie', 'Móda a oblečenie', 'Obuv a doplnky', 'Obuv a doplnky', 'Móda, obuv a doplnky', 'Obuv a doplnky', 'Limitovaná edícia', 'Limitovaná edícia'];
+let VIEW = '4', OBS = [];
+const LTD_TIP = '<span class="ltdt" role="tooltip"><b>Limitovaná edícia</b><br>Produkt je dostupný len na objednávku. Zostatok je obmedzený – dostupnosť Vám potvrdíme pri objednávke.</span>';
+const cardHTML = p => `<article class="gc" data-gc="${p.id}" data-pg="${p.page + 1}">
+  <div class="gph"><img src="photos/${p.id}.jpg" alt="${esc((p.brL ? p.brL + ' – ' : '') + p.title)}" loading="lazy" decoding="async">
+    <div class="strip partner"><span>Vaša veľkoobchodná cena</span><b data-w="${p.id}"></b></div>
+    <button class="ib partner" data-i="${p.id}" aria-label="Prieskum verejných cien ${p.id}" aria-expanded="false"><i>i</i></button></div>
+  ${p.lim ? `<button type="button" class="ltdb" data-ltd="${p.id}" aria-label="Limitovaná edícia – len na objednávku"><span class="gl-t"><b>Limitovaná edícia</b><span>len na objednávku</span></span><span class="gl-i" aria-hidden="true">i</span>${LTD_TIP}</button>` : ''}
+  <div class="gtx"><div class="glbl"><span>${esc(p.brL)}</span><i>ID ${p.id}</i></div><div class="gnm">${esc(p.title)}</div>
+    ${p.detail ? `<div class="gdt">${esc(p.detail)}</div>` : ''}${p.szL ? `<div class="gsz">${esc(p.szL)}</div>` : ''}
+    <div class="gpb"><div class="lbl partner" data-l="${p.id}"></div><button class="pr" data-p="${p.id}" aria-label="Predajná cena ${p.id}"></button></div></div>
+  <div class="cbx" data-c="${p.id}"></div></article>`;
+function fitTip(b) {   // keep the limited-edition note inside the screen
+  const t = b.querySelector('.ltdt'); if (!t) return; t.style.left = '0px';
+  const r = t.getBoundingClientRect(); if (!r.width) return;
+  const d = $('#doc').getBoundingClientRect(), lim = Math.min(innerWidth - 8, d.right - 2), over = r.right - lim;
+  if (over > 0) t.style.left = -Math.min(over, Math.max(0, r.left - Math.max(8, d.left + 2))) + 'px';
+}
+['mouseover', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('.ltdb'); if (b) fitTip(b); }));
+function viewButtons() { document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === VIEW)); }
+function setView(v) {
+  if (v === VIEW) return;
+  closeAll(null, true);
+  const top = (getComputedStyle(barEl).position === 'sticky' ? barEl.offsetHeight : 0) + 4, cov = $('#page-1').getBoundingClientRect();
+  let anchor = null;
+  if (cov.bottom < innerHeight * .5) anchor = P.find(p => { const el = VIEW === '4' ? p.el.pr : p.el.card; if (!el || el.closest('[hidden], .off')) return false; const r = el.getBoundingClientRect(); return r.bottom > top && r.top < innerHeight; });
+  VIEW = v; S.view = v; save(); build(); refresh(); viewButtons();
+  if (anchor) (VIEW === '4' ? $('#page-' + (anchor.page + 1)) : anchor.el.card).scrollIntoView({block: 'start'});
+}
+function pageHTML(list, i) {
+    let o = '';
+    if (i === 0) {
+      o += `<button class="o ttl" id="ttl" style="top:${pct(L.title.y0, 297)};height:${pct(L.title.y1 - L.title.y0, 297)}" title="Kliknutím prepnete pohľad partner / zákazník"></button>`
+        + `<span class="o tip partner" style="top:${pct(L.title.y0 - 4.6, 297)}">kliknutím na nadpis prepnete na katalóg pre zákazníkov ▼</span>`
+        + `<div class="o cinfo" id="cinfo" style="left:${pct(L.info.x, 210)};top:${pct(L.info.y0, 297)}"></div>`
+        + L.sections.map((sc, k) => `<button class="o toc" data-j="${k}" style="${pos(L.toc.x0, L.toc.y[k], L.toc.x1 - L.toc.x0, L.toc.y[k + 1] - L.toc.y[k])}" aria-label="Prejsť na kategóriu ${esc(sc[0])}, strana ${sc[2]}"><span class="tocn" data-tn="${k}" hidden></span></button>`).join('')
+        + `<span class="o tip partner" style="top:${pct(L.toc.y[0] - 10.2, 297)}">kliknutím na kategóriu v obsahu prejdete na jej prvú stranu</span>`;
+    }
+    o += list.map(p => {
+      const [x, y, w] = p.card, sy = y + 54 - 5.6;
+      return `<div class="o strip partner" style="${pos(x, sy, w - 6, 5.6)}"><span>Vaša veľkoobchodná cena</span><b data-w="${p.id}"></b></div>`
+        + `<button class="o ib partner" data-i="${p.id}" style="${pos(x + w - 6, sy, 6, 5.6)}" aria-label="Prieskum verejných cien ${p.id}" aria-expanded="false"><i>i</i></button>`
+        + `<div class="o lbl partner" data-l="${p.id}" style="${pos(x + 2.3, p.py0 - 2.9, w - 4.6, 2.5)}"></div>`
+        + `<button class="o pr" data-p="${p.id}" style="left:${pct(p.px, 210)};top:${pct(p.py0, 297)}" aria-label="Predajná cena ${p.id}"></button>`
+        + `<div class="o cbx" data-c="${p.id}" style="${pos(x - .7, y - .7, w + 1.4, p.card[3] + 1.4)}"></div>`
+        + (p.lim ? `<button type="button" class="o ltdb" data-ltd="${p.id}" style="${pos(x + L.ltd.dx, y + L.ltd.dy, L.ltd.w, L.ltd.h)}" aria-label="Limitovaná edícia – len na objednávku"><span class="ltdt" role="tooltip"><b>Limitovaná edícia</b><br>Produkt je dostupný len na objednávku. Zostatok je obmedzený – dostupnosť Vám potvrdíme pri objednávke.</span></button>` : '');
+    }).join('');
+    return `<section class="page" id="page-${i + 1}" data-n="${i + 1}"><span class="pno">${i + 1} / ${L.pages}</span><img src="pages/s-${pad(i + 1)}.jpg" alt="Strana ${i + 1}" ${i > 1 ? 'loading="lazy"' : ''}>${o}</section>`;
+}
+const tocSeen = new Set(); let barSeen = true;
+const fabUpd = () => { $('#fab').hidden = barSeen || tocSeen.size > 0; };
+function build() {
+  OBS.forEach(o => o.disconnect()); OBS = []; tocSeen.clear();
+  const d = $('#doc'); d.classList.toggle('gv', VIEW !== '4'); d.dataset.cols = VIEW; d.style.setProperty('--cols', VIEW);
+  if (VIEW === '4') {
+    const pages = Array.from({length: L.pages}, () => []); P.forEach(p => pages[p.page].push(p));
+    d.innerHTML = pages.map(pageHTML).join('');
+  } else {
+    d.innerHTML = pageHTML([], 0) + L.sections.map((sc, k) => `<section class="gsec" id="gsec-${k}" data-k="${k}">
+      <header class="shd"><img src="logo.png" alt="Spectrum Outlet"><div class="shr"><small>${esc(SECCAT[k] || '')}</small><h2>${esc(sc[0])}<span>${sc[1]} ${sc[1] === 1 ? 'produkt' : sc[1] < 5 ? 'produkty' : 'produktov'}</span></h2></div></header>
+      <div class="ggrid">${P.filter(p => p.sec === sc[0]).map(cardHTML).join('')}</div>
+      <footer class="sft"><span>Spectrum Outlet · December 2026</span><i>A World of Brands, One Spectrum.</i></footer><i class="sedge" aria-hidden="true"></i></section>`).join('');
+  }
+  P.forEach(p => p.el = {pr: d.querySelector(`[data-p="${p.id}"]`), w: d.querySelector(`[data-w="${p.id}"]`), l: d.querySelector(`[data-l="${p.id}"]`), c: d.querySelector(`[data-c="${p.id}"]`), card: d.querySelector(`[data-gc="${p.id}"]`)});
+  const tio = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? tocSeen.add(e.target) : tocSeen.delete(e.target)); fabUpd(); });
+  d.querySelectorAll('.toc').forEach(t => tio.observe(t)); OBS.push(tio);
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .35) curPage = +(e.target.dataset.n || e.target.dataset.pg); }); }, {threshold: [.35, .6]});
+  d.querySelectorAll(VIEW === '4' ? '.page' : '.page, .gc').forEach(s => io.observe(s)); OBS.push(io);
+}
+function init() {
+  SECP = L.sections.map(sc => [...new Set(P.filter(p => p.sec === sc[0]).map(p => p.page + 1))].sort((a, b) => a - b));
+  P.forEach(p => p.tok = sizeTokens(p.size)); SIZES = [...new Set(P.flatMap(p => p.tok))].sort(sizeCmp);
+  new IntersectionObserver(([e]) => { barSeen = e.isIntersecting; fabUpd(); }).observe($('.bar'));
+  VIEW = ['1', '2', '3', '4'].includes(S.view) ? S.view : matchMedia('(max-width: 600px) and (orientation: portrait)').matches ? '2' : '4';
+  viewButtons();
+  $('#bbS').innerHTML = `<option value="all">Všetky produkty (${P.length})</option>` + L.sections.map(s => `<option value="${esc(s[0])}">${esc(s[0])} (${s[1]})</option>`).join('');
+  const opts = CURS.map(c => `<option value="${c[0]}">${esc(c[3])}</option>`).join('');
+  $('#pbC').innerHTML = CURS.map(c => `<option value="${c[0]}">${c[0] === 'X' ? 'Iná…' : c[0]}</option>`).join(''); $('#cbC').innerHTML = opts;
+}
+
+function refresh() {
+  document.body.dataset.mode = S.mode; document.body.dataset.mark = S.mark ? 'on' : 'off'; document.body.classList.toggle('unl', UNL);
+  $('#hT').textContent = UNL ? 'Veľkoobchodný katalóg' : 'Outletový katalóg';
+  $('#hS').textContent = UNL ? 'Aplikácia pre obchodných partnerov · December 2026' : 'Spectrum Outlet · December 2026';
+  $('#mP').setAttribute('aria-pressed', S.mode === 'partner'); $('#mC').setAttribute('aria-pressed', S.mode === 'customer');
+  $('#ttl').textContent = S.mode === 'partner' ? 'Veľkoobchodný katalóg' : 'Outletový katalóg';
+  $('#cinfo').textContent = infoText();
+  $('#curBtn').textContent = 'Mena: ' + (S.cur.code === 'X' ? (S.cur.sym || 'iná') : S.cur.code);
+  let ne = 0, nw = 0;
+  P.forEach(p => {
+    const e = edited(p), wr = warn(p), d = disp(p), w = wDisp(p), el = p.el; ne += e; nw += wr;
+    if (UNL && !wr && S.ack[p.id] && !(ed && ed.p === p)) delete S.ack[p.id];
+    el.pr.textContent = fmt(d); el.pr.classList.toggle('wn', wr && !S.ack[p.id] && !(ed && ed.p === p)); el.c.classList.toggle('w', wr);
+    if (!UNL) { el.w.textContent = ''; el.l.textContent = ''; return; }
+    el.w.textContent = fmt(w);
+    el.l.textContent = wr && S.mark ? `Nad najnižšou verejnou cenou ${fmt(p.lo * S.cur.rate)}`
+      : e ? `Upravená · prirážka ${fmtN((d - w) / w * 100, 0)} % · marža ${fmtN((d - w) / d * 100, 0)} %` : 'Odporúčaná najnižšia cena · upraviteľná';
+    el.l.classList.toggle('warn', wr && S.mark);
+  });
+  CNT.e = ne; CNT.w = nw; applyFilter();
+}
+function renderStats() {
+  if (!UNL) { $('#stats').innerHTML = `<span><b>${P.length}</b> produktov</span>` + (fActive() ? `<span class="fchip">filter: <b>${fCount}</b> z ${P.length}<button type="button" data-fclear>Zrušiť</button></span>` : ''); return; }
+  $('#stats').innerHTML = `<span><b>${P.length}</b> produktov</span><span>upravené: <b>${CNT.e}</b></span>`
+    + `<label title="Ružovo-oranžový rámik pri produktoch, ktorých cena je vyššia ako najnižšia verejná cena"><input type="checkbox" id="mk" ${S.mark ? 'checked' : ''}><span class="wsw" aria-hidden="true"></span>nad najnižšou verejnou cenou: <b style="color:var(--pink)">${CNT.w}</b></label>`
+    + (fActive() ? `<span class="fchip">filter: <b>${fCount}</b> z ${P.length}<button type="button" data-fclear>Zrušiť</button></span>` : '');
+  $('#mk').onchange = e => { S.mark = e.target.checked; if (S.mark) S.ack = {}; save(); refresh(); };
+}
+
+/* ---------- categories + filters ---------- */
+const F = {secs: new Set(), sizes: new Set(), lo: null, hi: null, basis: 's', warn: false, edited: false, hide: true};
+const LETTER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+function sizeTokens(v) { v = String(v || '').trim(); if (!v) return []; if (/^[A-Z]+\/[A-Z]+$/.test(v)) return v.split('/'); if (v.includes(', ')) return v.split(', ').map(t => t.trim()); return [v]; }
+const sizeKind = t => LETTER.includes(t) ? 0 : /^\d+(,\d+)?$/.test(t) ? 1 : 2;
+function sizeCmp(a, b) {
+  const ka = sizeKind(a), kb = sizeKind(b); if (ka !== kb) return ka - kb;
+  if (ka === 0) return LETTER.indexOf(a) - LETTER.indexOf(b);
+  if (a === 'UNI' || b === 'UNI') return (a === 'UNI') - (b === 'UNI');
+  return parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')) || a.localeCompare(b);
+}
+const priceOf = p => F.basis === 'w' ? round(wDisp(p), S.cur.dec) : disp(p);
+const fActive = () => !!(F.secs.size || F.sizes.size || F.lo != null || F.hi != null || F.warn || F.edited);
+const fGroups = () => (F.secs.size > 0) + (F.sizes.size > 0) + (F.lo != null || F.hi != null) + F.warn + F.edited;
+function fMatch(p, skip) {
+  if (skip !== 'sec' && F.secs.size && !F.secs.has(p.sec)) return false;
+  if (skip !== 'size' && F.sizes.size && !p.tok.some(t => F.sizes.has(t))) return false;
+  if (skip !== 'price') { const v = priceOf(p); if (F.lo != null && v < F.lo - 1e-9) return false; if (F.hi != null && v > F.hi + 1e-9) return false; }
+  if (F.warn && !warn(p)) return false;
+  if (F.edited && !edited(p)) return false;
+  return true;
+}
+let fCount = 0, fPages = new Set(), fSec = {};
+function applyFilter(skip) {
+  const act = fActive(); fCount = 0; fPages = new Set(); fSec = {};
+  const M = new Map();
+  P.forEach(p => { const m = !act || fMatch(p); M.set(p, m); if (m) { fCount++; fPages.add(p.page + 1); fSec[p.sec] = (fSec[p.sec] || 0) + 1; } p.el.c.classList.toggle('dim', !m); });
+  if (!ed && VIEW === '4') document.querySelectorAll('.page').forEach(pg => { const n = +pg.dataset.n; pg.classList.toggle('off', act && F.hide && n > 1 && !fPages.has(n)); });
+  if (!ed && VIEW !== '4') {
+    const hide = act && F.hide;
+    P.forEach(p => { p.el.card.hidden = hide && !M.get(p); if (hide) p.el.c.classList.remove('dim'); });
+    document.querySelectorAll('.gsec').forEach(g => g.hidden = hide && !fSec[L.sections[+g.dataset.k][0]]);
+  }
+  document.querySelectorAll('[data-tn]').forEach(b => { const sc = L.sections[+b.dataset.tn]; b.hidden = !act; b.textContent = `podľa filtra: ${fSec[sc[0]] || 0} z ${sc[1]}`; });
+  const g = fGroups(); [$('#fltBadge'), $('#fabBadge')].forEach(b => { b.hidden = !g; b.textContent = g; });
+  renderStats(); fpRender(skip);
+}
+function fClear() { F.secs.clear(); F.sizes.clear(); F.lo = F.hi = null; F.warn = F.edited = false; applyFilter(); }
+const tog = (set, v) => { set.has(v) ? set.delete(v) : set.add(v); applyFilter(); };
+const plural = n => n === 1 ? 'produkt' : n >= 2 && n <= 4 ? 'produkty' : 'produktov';
+const fmtIn = v => v.toFixed(S.cur.dec).replace('.', ',');
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scrollToEl = el => el.scrollIntoView({behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start'});
+function jump(k) {
+  closeAll();
+  if (k < 0) { scrollToEl($('#page-1')); return; }
+  const act = fActive(), n = act ? SECP[k].find(m => fPages.has(m)) : SECP[k][0];
+  if (n == null) { toast(`V kategórii ${L.sections[k][0]} nie je žiadny produkt podľa filtra`); return; }
+  scrollToEl(VIEW === '4' ? $('#page-' + n) : $('#gsec-' + k));
+}
+const chip = (kind, val, label, c, on) => `<button type="button" class="chip" data-${kind}="${esc(val)}" aria-pressed="${on}">${esc(label)}<small>${c}</small></button>`;
+function fpRender(skip) {
+  const fp = $('#fp'); if (fp.hidden) return;
+  const ae = document.activeElement, fk = ae && fp.contains(ae) ? (ae.dataset.fs != null ? `[data-fs="${ae.dataset.fs}"]` : ae.dataset.fz != null ? `[data-fz="${ae.dataset.fz}"]` : null) : null;
+  const act = fActive(), cur = SECP.findIndex(l => l.includes(curPage));
+  $('#fpJ').innerHTML = `<button type="button" data-j="-1"><b>Titulná strana</b><small>obsah katalógu · strana 1</small></button>`
+    + L.sections.map((sc, k) => `<button type="button" data-j="${k}" class="${k === cur ? 'cur' : ''}"><b>${esc(sc[0])}</b><small>${act ? `podľa filtra ${fSec[sc[0]] || 0} z ${sc[1]}` : sc[1] + ' ks'} · strana ${sc[2]}</small></button>`).join('');
+  $('#fpSec').innerHTML = L.sections.map(sc => chip('fs', sc[0], sc[0], P.filter(p => p.sec === sc[0] && fMatch(p, 'sec')).length, F.secs.has(sc[0]))).join('');
+  const zc = {}; P.forEach(p => { if (fMatch(p, 'size')) p.tok.forEach(t => zc[t] = (zc[t] || 0) + 1); });
+  $('#fpSz').innerHTML = [['Písmenové', 0], ['Číselné – obuv, detské, nohavice', 1], ['Ostatné – objem, W/L, detské, univerzálne', 2]].map(([g, kd]) => {
+    const list = SIZES.filter(t => sizeKind(t) === kd && (zc[t] || F.sizes.has(t)));
+    return list.length ? `<div class="sg">${g}</div>` + list.map(t => chip('fz', t, t, zc[t] || 0, F.sizes.has(t))).join('') : '';
+  }).join('') || '<div class="sg">Pre zvolené filtre nie sú dostupné žiadne veľkosti.</div>';
+  const vals = P.map(priceOf), mn = Math.floor(Math.min(...vals)), mx = Math.ceil(Math.max(...vals)), lr = $('#fpLoR'), hr = $('#fpHiR');
+  [lr, hr].forEach(r => { r.min = mn; r.max = mx; r.step = S.cur.dec ? 0.1 : 1; });
+  lr.value = F.lo ?? mn; hr.value = F.hi ?? mx;
+  const a = (+lr.value - mn) / (mx - mn || 1), b = (+hr.value - mn) / (mx - mn || 1);
+  $('#fpTrk').style.left = `calc(12px + (100% - 24px) * ${a})`; $('#fpTrk').style.width = `calc((100% - 24px) * ${Math.max(0, b - a)})`;
+  const sym = S.cur.sym || S.cur.code; $('#fpLoL').firstChild.textContent = `Od (${sym})`; $('#fpHiL').firstChild.textContent = `Do (${sym})`;
+  if (skip !== 'lo') $('#fpLo').value = F.lo == null ? '' : fmtIn(F.lo); if (skip !== 'hi') $('#fpHi').value = F.hi == null ? '' : fmtIn(F.hi);
+  $('#fpLo').placeholder = fmtIn(mn); $('#fpHi').placeholder = fmtIn(mx); $('#fpB').value = F.basis;
+  $('#fpW').checked = F.warn; $('#fpE').checked = F.edited; $('#fpH').checked = F.hide;
+  $('#fpWT').textContent = `Len s upozornením na cenu (${CNT.w})`; $('#fpET').textContent = `Len upravené ceny (${CNT.e})`;
+  const go = $('#fpGo'); go.disabled = act && !fCount; go.textContent = !act ? 'Hotovo' : fCount ? `Zobraziť ${fCount} ${plural(fCount)}` : 'Žiadny produkt nevyhovuje';
+  $('#fpClr').disabled = !act;
+  if (fk) { const n = fp.querySelector(fk); if (n) n.focus({preventScroll: true}); }
+}
+function fpOpen(a) {
+  const fp = $('#fp'); if (!fp.hidden) { closeAll(); return; }
+  closeAll('#fp'); fp.hidden = false; fpRender();
+  if (innerWidth > 600) { const r = a.getBoundingClientRect(); fp.style.maxHeight = Math.max(320, innerHeight - r.bottom - 20) + 'px'; } else fp.style.maxHeight = '';
+  place(fp, a);
+}
+
+function setMode(m) { if (m === 'partner' && !UNL) return; S.mode = m; closeAll(null, true); refresh(); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2400); }
+
+/* ---------- bubbles ---------- */
+function place(b, a) {
+  b.hidden = false;
+  if (innerWidth <= 600) { b.style.left = ''; b.style.top = ''; return; }
+  const r = a.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
+  let x = Math.min(Math.max(10, r.left + r.width / 2 - bw / 2), innerWidth - bw - 10);
+  let y = r.bottom + 10; if (y + bh > innerHeight - 10) y = Math.max(10, r.top - bh - 10);
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+function closeAll(except, withInfo) {
+  ['#pb', '#cb', '#bb', '#fp', '#lg'].forEach(s => { if (s !== except) { const b = $(s); if (!b.hidden && s === '#pb') pbClose(true); b.hidden = true; } });
+  if (except !== '#ib' && (withInfo || !pinned)) ibClose();
+}
+function ibClose() { pinned = false; $('#ib').hidden = true; document.querySelectorAll('.ib[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+
+let ed = null;   // {p, anchor, before}
+function pbOpen(p, a) {
+  if (ed) pbClose(true);
+  closeAll('#pb'); ed = {p, a, before: JSON.stringify({edits: S.edits, cur: S.cur})};
+  if (warn(p) && !S.ack[p.id]) { S.ack[p.id] = 1; save(); p.el.pr.classList.remove('wn'); }
+  $('#pbT').textContent = `${p.brand || ''} · ${p.type}`.replace(/^ · /, '');
+  $('#pbS').textContent = `ID ${p.id}${p.size ? ' · ' + (p.size === 'UNI' ? 'univerzálna veľkosť' : 'veľkosť ' + p.size) : ''} · ${p.detail}`;
+  pbFill(); place($('#pb'), a); const i = $('#pbP'); i.focus(); i.select();
+}
+function pbFill(skip) {
+  const p = ed.p, d = disp(p), w = wDisp(p);
+  $('#pbW').textContent = fmt(w); $('#pbSug').textContent = fmt(round(p.s * S.cur.rate, S.cur.dec));
+  if (skip !== 'P') $('#pbP').value = d.toFixed(S.cur.dec).replace('.', ',');
+  if (skip !== 'M') $('#pbM').value = fmtN((d - w) / w * 100, 1);
+  if (skip !== 'G') $('#pbG').value = d ? fmtN((d - w) / d * 100, 1) : '';
+  if (skip !== 'A') $('#pbA').value = (d - w).toFixed(S.cur.dec).replace('.', ',');
+  $('#pbC').value = S.cur.code; const x = S.cur.code !== 'EUR'; $('#pbCurX').hidden = !x;
+  $('#pbSymL').hidden = S.cur.code !== 'X'; if (skip !== 'C') { $('#pbSym').value = S.cur.sym; $('#pbR').value = x ? rateStr(S.cur.rate) : ''; $('#pbRN').textContent = ''; } rateUi('pb');
+  const lo = p.lo * S.cur.rate, hi = p.hi * S.cur.rate, cv = S.cur.code !== 'EUR' ? ' (prepočítané kurzom)' : '';
+  const wr = warn(p), can = wr && p.lo > p.w + 0.004, qb = $('#pbLo');
+  $('#pbPub').innerHTML = `Verejné ceny: ${esc(fmt(lo))} – ${esc(fmt(hi))}${cv}` + (wr ? '<br><span class="warnline">Vaša cena je vyššia ako najnižšia verejná cena.</span>'
+    + (can ? '' : ' Najnižšia verejná cena je nižšia ako Vaša veľkoobchodná cena.') : '');
+  qb.hidden = !can;
+  if (can) { const q = Math.floor(p.lo * S.cur.rate * 10 ** S.cur.dec + 1e-6) / 10 ** S.cur.dec; qb.dataset.v = q; qb.textContent = `Nastaviť najnižšiu verejnú cenu (${fmt(q)})`; }
+}
+function pbInput(which) {
+  if (!ed) return;
+  const p = ed.p, w = wDisp(p), v = num($('#pb' + which).value); $('#pbE').textContent = '';
+  if (isNaN(v)) return;
+  let d;
+  if (which === 'P') d = v;
+  else if (which === 'M') d = w * (1 + v / 100);
+  else if (which === 'G') { if (v >= 100) { $('#pbE').textContent = 'Marža musí byť menšia ako 100 %.'; return; } d = w / (1 - v / 100); }
+  else d = w + v;
+  if (d < 0) { $('#pbE').textContent = 'Cena nemôže byť záporná.'; return; }
+  setPrice(p, round(d, S.cur.dec)); pbFill(which); refresh(); save();
+}
+function pbCurrency() {
+  if (!ed) return;
+  const code = $('#pbC').value, c = CURS.find(k => k[0] === code);
+  if (code === 'EUR') { applyCur({code: 'EUR', sym: '€', dec: 2, rate: 1}); pbFill('P'); $('#pbP').value = disp(ed.p).toFixed(2).replace('.', ','); return; }
+  $('#pbCurX').hidden = false; $('#pbSymL').hidden = code !== 'X';
+  if (code !== 'X') $('#pbSym').value = c[1];
+  const r = num($('#pbR').value);
+  if (!(r > 0)) { $('#pbE').textContent = 'Zadajte kurz: koľko ' + (code === 'X' ? 'jednotiek' : code) + ' je 1 €.'; $('#pbR').focus(); return; }
+  $('#pbE').textContent = '';
+  applyCur({code, sym: code === 'X' ? $('#pbSym').value.trim() : c[1], dec: c[2], rate: r}); pbFill('C');
+}
+let RATES = null;
+const rateStr = v => String(+(+v).toFixed(6)).replace('.', ',');
+const dateSk = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[3]}.\u00a0${+m[2]}.\u00a0${m[1]}` : String(d || ''); };
+const gUrl = (code, sym) => 'https://www.google.com/search?q=' + encodeURIComponent('1 EUR to ' + (code === 'X' ? (sym || '') : code));
+function rateUi(w) {
+  const code = $('#' + w + 'C').value, sym = $('#' + w + 'Sym').value.trim(), g = $('#' + w + 'Gl'), b = document.querySelector(`[data-rate="${w}"]`);
+  g.hidden = code === 'EUR' || (code === 'X' && !sym); g.href = gUrl(code, sym); b.hidden = code === 'EUR' || code === 'X';
+  if (code === 'X') $('#' + w + 'RN').textContent = 'Pre vlastnú menu zadajte kurz ručne – pomôže porovnanie na Google.';
+}
+async function loadRate(w) {
+  const code = $('#' + w + 'C').value, note = $('#' + w + 'RN');
+  if (code === 'EUR' || code === 'X') return;
+  note.textContent = 'Načítavam kurz…';
+  try {
+    if (!RATES) { const r = await fetch('data/rates.json', {cache: 'no-store'}); if (!r.ok) throw new Error(r.status); RATES = await r.json(); }
+    const v = RATES.rates && +RATES.rates[code];
+    if (!(v > 0)) throw new Error('bez kurzu');
+    if ($('#' + w + 'C').value !== code || (w === 'pb' && !ed)) return;
+    $('#' + w + 'R').value = rateStr(v);
+    const age = (Date.now() - Date.parse(RATES.date + 'T16:00:00+01:00')) / 864e5;
+    note.textContent = `Referenčný kurz Európskej centrálnej banky z ${dateSk(RATES.date)}: 1 € = ${rateStr(v)} ${code}` + (age > 4 ? ' (staršie údaje – overte na Google)' : '');
+    if (w === 'pb') pbCurrency(); else $('#cbE').textContent = '';
+  } catch (e) { note.textContent = 'Kurz sa nepodarilo načítať. Zadajte ho ručne alebo ho porovnajte na Google.'; }
+}
+function applyCur(c) { if (c.code !== S.cur.code || c.rate !== S.cur.rate) F.lo = F.hi = null; S.cur = c; save(); refresh(); }
+function pbClose(keep) {
+  if (!ed) return;
+  if (!keep) { const b = JSON.parse(ed.before); S.edits = b.edits; S.cur = b.cur; save(); refresh(); }
+  else if (ed.before !== JSON.stringify({edits: S.edits, cur: S.cur})) { hist.push(ed.before); $('#undoBtn').disabled = false; }
+  if (warn(ed.p)) { S.ack[ed.p.id] = 1; save(); }
+  const a = ed.a; ed = null; $('#pb').hidden = true; refresh(); if (a && document.contains(a)) a.focus({preventScroll: true});
+}
+
+function ibOpen(p, a, hover) {
+  if (!$('#ib').hidden && $('#ib').dataset.id === p.id && !hover && !pinned) { ibClose(); return; }
+  if (!hover) closeAll('#ib');
+  document.querySelectorAll('.ib[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  $('#ib').dataset.id = p.id; a.setAttribute('aria-expanded', 'true');
+  const link = (u, t) => /^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || 'zdroj')} ↗</a>` : esc(t);
+  const conv = v => S.cur.code !== 'EUR' ? ` <span style="color:var(--muted)">(≈ ${esc(fmt(v * S.cur.rate))})</span>` : '';
+  const eur = {code: 'EUR', sym: '€', dec: 2, rate: 1}, d = disp(p), w = wDisp(p);
+  $('#ibC').innerHTML = `<h3>${esc((p.brand ? p.brand + ' · ' : '') + p.type)}</h3><div class="sub">ID ${esc(p.id)} · ${esc(p.detail)}</div>`
+    + `<div class="kv"><span>Vaša veľkoobchodná cena</span><b>${esc(fmt(w))}</b></div>`
+    + `<div class="kv"><span>Vaša predajná cena</span><b>${esc(fmt(d))} · prirážka ${fmtN((d - w) / w * 100, 0)} %</b></div>`
+    + `<div class="kv"><span>Najnižšia verejná cena</span><b>${esc(fmt(p.lo, eur))}${conv(p.lo)}</b></div><div style="text-align:right;font-size:13px">${link(p.loU, p.loS)}</div>`
+    + `<div class="kv"><span>Najvyššia verejná cena</span><b>${esc(fmt(p.hi, eur))}${conv(p.hi)}</b></div><div style="text-align:right;font-size:13px">${link(p.hiU, p.hiS)}</div>`
+    + `<p><b>Zhoda:</b> ${p.match === 'exact' ? 'rovnaký model' : 'podobný model'}${p.model ? ' · ' + esc(p.model) : ''}</p>`
+    + `<p><b>Poznámka k prieskumu:</b> ${esc(p.note)}</p>`;
+  place($('#ib'), a);
+}
+
+/* ---------- bulk + currency panels ---------- */
+function bulkApply() {
+  const sc = $('#bbS').value, m = $('#bbM').value, v = num($('#bbV').value); $('#bbE').textContent = '';
+  if (m !== 'r' && isNaN(v)) { $('#bbE').textContent = 'Zadajte hodnotu.'; return; }
+  if (m === 'g' && v >= 100) { $('#bbE').textContent = 'Marža musí byť menšia ako 100 %.'; return; }
+  const list = P.filter(p => sc === 'all' || p.sec === sc); snap();
+  list.forEach(p => {
+    if (m === 'r') { delete S.edits[p.id]; return; }
+    const w = wDisp(p), d = m === 'm' ? w * (1 + v / 100) : m === 'g' ? w / (1 - v / 100) : w + v;
+    setPrice(p, round(Math.max(0, d), S.cur.dec));
+  });
+  save(); refresh(); $('#bb').hidden = true; toast(`Upravených cien: ${list.length}`);
+}
+function cbApply() {
+  const code = $('#cbC').value, c = CURS.find(k => k[0] === code);
+  if (code === 'EUR') { snap(); applyCur({code: 'EUR', sym: '€', dec: 2, rate: 1}); $('#cb').hidden = true; return; }
+  const r = num($('#cbR').value);
+  if (!(r > 0)) { $('#cbE').textContent = 'Zadajte kurz (koľko jednotiek meny je 1 €).'; return; }
+  const sym = code === 'X' ? $('#cbSym').value.trim() : c[1];
+  if (code === 'X' && !sym) { $('#cbE').textContent = 'Zadajte symbol meny.'; return; }
+  snap(); applyCur({code, sym, dec: c[2], rate: r}); $('#cb').hidden = true; toast('Mena zmenená na ' + (code === 'X' ? sym : code));
+}
+
+/* ---------- export ---------- */
+const imgCache = {};
+function loadImg(src) { return imgCache[src] || (imgCache[src] = new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete imgCache[src]; ko(new Error('Nepodarilo sa načítať ' + src)); }; i.src = src; })); }
+async function fontsReady() {
+  await Promise.all([document.fonts.load('800 40px Manrope', '0123456789,€Kčzł'), document.fonts.load('700 40px Manrope', 'Outletový katalóg'), document.fonts.load('400 20px Inter', 'Všetky ceny sú uvedené v')]);
+}
+async function renderPage(n, bleed, dpi) {          // n = 1-based page number; customer look
+  const img = await loadImg(`pages/p-${pad(n)}.jpg`);
+  const mw = bleed ? 216 : 210, mh = bleed ? 303 : 297, k = dpi / 25.4, off = bleed ? 3 : 0;
+  const cv = document.createElement('canvas'); cv.width = Math.round(mw * k); cv.height = Math.round(mh * k);
+  const g = cv.getContext('2d'), ip = img.naturalWidth / 216;
+  g.fillStyle = '#F8F6F1'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high';
+  if (bleed) g.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, cv.width, cv.height);
+  else g.drawImage(img, 3 * ip, 3 * ip, 210 * ip, 297 * ip, 0, 0, cv.width, cv.height);
+  const X = v => (v + off) * k, fpx = pt => (pt * dpi / 72).toFixed(3);
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#0B0B0F'; g.font = `800 ${fpx(11.5)}px Manrope`;
+  P.filter(p => p.page === n - 1).forEach(p => g.fillText(fmt(disp(p)), X(p.px), X(p.pb)));
+  if (n === 1) {
+    g.textAlign = 'center'; g.font = `700 ${fpx(25)}px Manrope`; g.fillText('Outletový katalóg', X((L.title.x0 + L.title.x1) / 2), X(L.title.base));
+    g.textAlign = 'left'; g.fillStyle = '#555960'; g.font = `400 ${fpx(7)}px Inter`; g.fillText(infoText(), X(L.info.x), X(L.info.base));
+  }
+  return cv;
+}
+const toJpeg = (cv, q) => new Promise(ok => cv.toBlob(b => b.arrayBuffer().then(a => ok(new Uint8Array(a))), 'image/jpeg', q));
+let worker;
+function progJpeg(cv, q, dpi) {
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+  try { worker = worker || new Worker('jpegenc.js'); } catch (e) { worker = null; }
+  if (!worker) return Promise.resolve(window.SOJpeg.encode(d.data, cv.width, cv.height, q, dpi));
+  return new Promise((ok, ko) => {
+    const id = Math.random();
+    const h = e => { if (e.data.id !== id) return; worker.removeEventListener('message', h); e.data.error ? ko(new Error(e.data.error)) : ok(new Uint8Array(e.data.jpeg)); };
+    worker.addEventListener('message', h);
+    worker.postMessage({id, rgba: d.data, width: cv.width, height: cv.height, quality: q, dpi}, [d.data.buffer]);
+  });
+}
+let cancel = false;
+async function buildExport(fmt, pages, dpi, prog = () => {}) {
+  await fontsReady(); const MM = 72 / 25.4, out = [];
+  for (let i = 0; i < pages.length; i++) {
+    if (cancel) throw new Error('Export zrušený');
+    const n = pages[i]; prog(i, pages.length, n);
+    if (fmt === 'print') {
+      const cv = await renderPage(n, true, 300), j = await toJpeg(cv, .92), S0 = 10, B = 3;
+      const trim = [(S0 + B) * MM, (S0 + B) * MM, (S0 + B + 210) * MM, (S0 + B + 297) * MM];
+      out.push({w: 236 * MM, h: 323 * MM, jpeg: j, iw: cv.width, ih: cv.height, x: S0 * MM, y: S0 * MM, dw: 216 * MM, dh: 303 * MM, trim,
+        bleed: [S0 * MM, S0 * MM, (S0 + 216) * MM, (S0 + 303) * MM], marks: {trim, offset: 3 * MM, length: 6 * MM}});
+    } else if (fmt === 'pdf') {
+      const cv = await renderPage(n, false, dpi), j = await toJpeg(cv, .86);
+      const links = n !== 1 ? null : L.sections.map((sc, k) => { const to = SECP[k].map(m => pages.indexOf(m)).find(ix => ix >= 0);
+        return to == null ? null : {rect: [L.toc.x0 * MM, (297 - L.toc.y[k + 1]) * MM, L.toc.x1 * MM, (297 - L.toc.y[k]) * MM], to}; }).filter(Boolean);
+      out.push({w: 210 * MM, h: 297 * MM, jpeg: j, iw: cv.width, ih: cv.height, x: 0, y: 0, dw: 210 * MM, dh: 297 * MM, links});
+    } else {
+      const cv = await renderPage(n, false, dpi); out.push({name: `Spectrum_Outlet_katalog_strana-${pad(n)}.jpg`, data: await progJpeg(cv, 86, dpi)});
+    }
+  }
+  prog(pages.length, pages.length);
+  if (fmt === 'jpg') return out.length === 1 ? {filename: out[0].name, data: out[0].data} : {filename: 'Spectrum_Outlet_katalog_JPG.zip', data: SOExport.makeZip(out)};
+  return {filename: fmt === 'print' ? 'Spectrum_Outlet_katalog_TLAC_spadavka3mm.pdf' : 'Spectrum_Outlet_katalog_digital.pdf', data: SOExport.makePDF(out, 'Spectrum Outlet – Outletový katalóg')};
+}
+window.__soBuild = (...a) => { cancel = false; return buildExport(...a); };   // used for automated checks
+function exPages() {
+  const v = $('#exPg').value;
+  if (v === 'all') return Array.from({length: L.pages}, (_, i) => i + 1);
+  if (v === 'cur') return [curPage];
+  if (v === 'flt') return [1, ...[...fPages].filter(n => n !== 1).sort((a, b) => a - b)];
+  const a = Math.max(1, Math.min(L.pages, num($('#exF').value) | 0)), b = Math.max(a, Math.min(L.pages, num($('#exT').value) | 0));
+  return Array.from({length: b - a + 1}, (_, i) => a + i);
+}
+async function runExport() {
+  const fmtv = document.querySelector('input[name=fmt]:checked').value, pages = exPages(), dpi = +$('#exD').value;
+  const go = $('#exGo'), msg = $('#exMsg'), bar = $('#exPr'); cancel = false; go.disabled = true; bar.hidden = false;
+  try {
+    const dl = await getDL();
+    if (!dl) throw Object.assign(new Error(''), {code: 'unavailable'});
+    const r = await buildExport(fmtv, pages, dpi, (i, t, n) => { bar.firstElementChild.style.width = (i / t * 100) + '%'; msg.textContent = i < t ? `Pripravujem stranu ${n} (${i + 1} z ${t})…` : 'Ukladám súbor…'; });
+    msg.textContent = `Hotovo: ${r.filename} (${(r.data.length / 1048576).toFixed(1)} MB). Sťahujem…`;
+    await dl.save({filename: r.filename, data: new Blob([r.data])});
+    msg.textContent = `Uložené: ${r.filename}`;
+  } catch (e) {
+    const c = e && e.code;
+    msg.textContent = c === 'declined' ? 'Uloženie ste zrušili.' : c === 'unavailable' || c === 'host_unavailable' || c === 'not_granted' ? 'Sťahovanie nie je v tomto zobrazení dostupné. Otvorte aplikáciu v prehliadači na počítači.'
+      : c === 'rate_limited' ? 'Počkajte chvíľu a skúste znova.' : 'Export sa nepodaril: ' + (e && e.message || e);
+  } finally { go.disabled = false; }
+}
+async function getDL() {   /* own website: an ordinary browser download, for every visitor */
+  if (!DL) DL = {save: async ({filename, data}) => {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])), a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 120000); return {status: 'saved'};
+  }};
+  return DL;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const pr = t.closest('.pr'); if (pr && S.mode === 'partner') { pbOpen(byId[pr.dataset.p], pr); return; }
+  const ib = t.closest('.ib'); if (ib) { const same = !$('#ib').hidden && $('#ib').dataset.id === ib.dataset.i; if (same && !pinned && hoverable()) { pinned = true; return; } pinned = !same; ibOpen(byId[ib.dataset.i], ib, false); return; }
+  if (!t.closest('.ltdb')) document.querySelectorAll('.ltdb.open').forEach(x => x.classList.remove('open'));
+  const lb = t.closest('.ltdb'); if (lb) { document.querySelectorAll('.ltdb.open').forEach(x => x !== lb && x.classList.remove('open')); lb.classList.toggle('open'); fitTip(lb); return; }
+  const vb = t.closest('[data-view]'); if (vb) { setView(vb.dataset.view); return; }
+  const jb = t.closest('[data-j]'); if (jb) { jump(+jb.dataset.j); return; }
+  const fs = t.closest('[data-fs]'); if (fs) { tog(F.secs, fs.dataset.fs); return; }
+  const fz = t.closest('[data-fz]'); if (fz) { tog(F.sizes, fz.dataset.fz); return; }
+  if (t.closest('[data-fclear]')) { fClear(); toast('Filtre zrušené'); return; }
+  const fb = t.closest('#fltBtn') || t.closest('#fab'); if (fb) { fpOpen(fb); return; }
+  if (t.closest('[data-pfclose]')) { $('#pf').hidden = true; return; }
+  if (t.closest('#ttl') && !UNL) return;
+  if (t.closest('#ttl')) { setMode(S.mode === 'partner' ? 'customer' : 'partner'); toast(S.mode === 'customer' ? 'Pohľad pre zákazníkov' : 'Pohľad pre partnerov'); return; }
+  const rb = t.closest('[data-rate]'); if (rb) { loadRate(rb.dataset.rate); return; }
+  if (t.closest('[data-close]')) { const b = t.closest('.bub'); if (b.id === 'pb') pbClose(true); if (b.id === 'ib') ibClose(); b.hidden = true; return; }
+  if (!t.closest('.bub') && !t.closest('#curBtn') && !t.closest('#bulkBtn') && !t.closest('#mP') && !t.closest('.modal')) closeAll();
+});
+let hoverT, hideT, pinned = false;
+const hoverable = () => matchMedia('(hover:hover)').matches;
+function hideSoon() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(() => { if (!pinned) { $('#ib').hidden = true; document.querySelectorAll('.ib[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); } }, 280); }
+document.addEventListener('mouseover', e => {
+  const ib = e.target.closest('.ib');
+  if (ib && hoverable() && S.mode === 'partner' && !pinned) { clearTimeout(hoverT); clearTimeout(hideT); hoverT = setTimeout(() => { if (!pinned) ibOpen(byId[ib.dataset.i], ib, true); }, 140); }
+  if (e.target.closest('#ib')) clearTimeout(hideT);
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('.ib')) { clearTimeout(hoverT); if (!e.relatedTarget || !e.relatedTarget.closest('#ib')) hideSoon(); }
+  else if (e.target.closest('#ib') && (!e.relatedTarget || (!e.relatedTarget.closest('#ib') && !e.relatedTarget.closest('.ib')))) hideSoon();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#pf').hidden) { $('#pf').hidden = true; return; }
+  if (e.key === 'Escape') { if (!$('#ex').hidden) { cancel = true; $('#ex').hidden = true; } else if (ed) pbClose(false); else if (['#cb', '#bb', '#fp', '#lg'].some(s => !$(s).hidden)) closeAll(); else ibClose(); }
+  if (e.key === 'Enter' && ed && e.target.closest('#pb') && e.target.tagName === 'INPUT') { e.preventDefault(); pbClose(true); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); undo(); }
+});
+['P', 'M', 'G', 'A'].forEach(k => $('#pb' + k).addEventListener('input', () => pbInput(k)));
+$('#pbC').addEventListener('change', () => { const c = $('#pbC').value; $('#pbRN').textContent = ''; $('#pbR').value = ''; rateUi('pb'); if (c === 'EUR' || c === 'X') pbCurrency(); else loadRate('pb'); });
+$('#pbR').addEventListener('change', () => { $('#pbRN').textContent = ''; pbCurrency(); }); $('#pbSym').addEventListener('change', () => { rateUi('pb'); pbCurrency(); });
+$('#pbOk').onclick = () => pbClose(true);
+$('#pbLo').onclick = () => { if (!ed) return; setPrice(ed.p, +$('#pbLo').dataset.v); save(); refresh(); pbFill(); };
+['Lo', 'Hi'].forEach(k => $('#fp' + k).addEventListener('input', () => { const v = num($('#fp' + k).value); F[k.toLowerCase()] = isNaN(v) ? null : v; applyFilter(k.toLowerCase()); }));
+$('#fpLoR').addEventListener('input', () => { const r = $('#fpLoR'), h = +$('#fpHiR').value; if (+r.value > h) r.value = h; F.lo = +r.value <= +r.min ? null : +r.value; applyFilter(); });
+$('#fpHiR').addEventListener('input', () => { const r = $('#fpHiR'), l = +$('#fpLoR').value; if (+r.value < l) r.value = l; F.hi = +r.value >= +r.max ? null : +r.value; applyFilter(); });
+$('#fpB').onchange = () => { F.basis = $('#fpB').value; F.lo = F.hi = null; applyFilter(); };
+$('#fpW').onchange = e => { F.warn = e.target.checked; applyFilter(); };
+$('#fpE').onchange = e => { F.edited = e.target.checked; applyFilter(); };
+$('#fpH').onchange = e => { F.hide = e.target.checked; applyFilter(); };
+$('#fpClr').onclick = () => fClear();
+$('#fpGo').onclick = () => { closeAll(); const p = fActive() && P.find(p => fMatch(p)); if (p) scrollToEl(VIEW === '4' ? $('#page-' + (p.page + 1)) : p.el.card); };
+$('#pbRe').onclick = () => { if (!ed) return; delete S.edits[ed.p.id]; save(); refresh(); pbFill(); };
+$('#mP').onclick = e => UNL ? setMode('partner') : ($('#lg').hidden ? lgOpen(e.currentTarget) : closeAll(null, true));
+$('#mC').onclick = () => setMode('customer');
+$('#outBtn').onclick = lock;
+$('#lgF').onsubmit = async e => {
+  e.preventDefault(); const pw = $('#lgP').value, er = $('#lgE'), go = $('#lgGo');
+  if (!pw) { er.textContent = 'Zadajte heslo.'; return; }
+  go.disabled = true; er.textContent = 'Overujem heslo…';
+  try { await unlock(pw, $('#lgR').checked); $('#lgP').value = ''; er.textContent = ''; $('#lg').hidden = true; setMode('partner'); toast('Prihlásenie úspešné – zobrazujú sa veľkoobchodné ceny'); }
+  catch (x) { er.textContent = x && x.name === 'OperationError' ? 'Nesprávne heslo.' : 'Prihlásenie sa nepodarilo: ' + (x && x.message || x); $('#lgP').select(); }
+  finally { go.disabled = false; }
+};
+$('#lgJoin').onclick = pfOpen;
+$('#pfF').onsubmit = e => {
+  e.preventDefault(); const n = $('#pfN').value.trim(), t = $('#pfT').value.trim(), m = $('#pfM').value.trim(), er = $('#pfE');
+  if (!n || !t || !m) { er.textContent = 'Vyplňte meno, telefón aj e-mail.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { er.textContent = 'Skontrolujte e-mailovú adresu.'; $('#pfM').focus(); return; }
+  if (t.replace(/\D/g, '').length < 6) { er.textContent = 'Skontrolujte telefónne číslo.'; $('#pfT').focus(); return; }
+  er.textContent = '';
+  const to = LEAD_TO(), su = 'Spectrum Outlet – záujem o partnerstvo: ' + n;
+  const body = `Dobrý deň,\n\nmám záujem stať sa partnerom Spectrum Outlet.\n\nMeno / firma: ${n}\nTelefón: ${t}\nE-mail: ${m}\n\nOdoslané z katalógu Spectrum Outlet.`;
+  $('#pfMail').href = `mailto:${to}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
+  $('#pfGm').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
+  $('#pfTxt').value = `Komu: ${to}\nPredmet: ${su}\n\n${body}`; $('#pfTo').textContent = to;
+  $('#pfF').hidden = true; $('#pfS').hidden = false; $('#pfMail').focus();
+};
+$('#pfBack').onclick = () => { $('#pfS').hidden = true; $('#pfF').hidden = false; $('#pfN').focus(); };
+$('#pfCp').onclick = async () => { try { await navigator.clipboard.writeText($('#pfTxt').value); toast('Text skopírovaný'); } catch (x) { $('#pfTxt').select(); toast('Text je označený – skopírujte ho (Ctrl+C)'); } };
+$('#undoBtn').onclick = undo;
+$('#curBtn').onclick = e => { closeAll('#cb'); $('#cbC').value = S.cur.code; $('#cbR').value = S.cur.code === 'EUR' ? '' : rateStr(S.cur.rate); $('#cbSym').value = S.cur.sym; $('#cbSymL').hidden = S.cur.code !== 'X'; $('#cbE').textContent = ''; $('#cbRN').textContent = ''; rateUi('cb'); place($('#cb'), e.currentTarget); };
+$('#cbC').onchange = () => { const c = CURS.find(k => k[0] === $('#cbC').value); $('#cbSymL').hidden = c[0] !== 'X'; if (c[0] !== 'X') $('#cbSym').value = c[1]; $('#cbR').value = ''; $('#cbRN').textContent = ''; rateUi('cb'); loadRate('cb'); };
+$('#cbSym').addEventListener('input', () => rateUi('cb'));
+$('#cbOk').onclick = cbApply;
+$('#bulkBtn').onclick = e => { closeAll('#bb'); $('#bbE').textContent = ''; place($('#bb'), e.currentTarget); };
+$('#bbM').onchange = () => { const m = $('#bbM').value; $('#bbVL').hidden = m === 'r'; $('#bbV').placeholder = m === 'a' ? 'napr. 10' : 'napr. 40'; };
+$('#bbOk').onclick = bulkApply;
+$('#sForm').onsubmit = e => {
+  e.preventDefault(); const q = $('#sIn').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); if (!q) return;
+  const p = P.find(p => p.id.startsWith(q)) || P.find(p => `${p.brand} ${p.type} ${p.detail}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
+  if (!p) { toast('Nenašiel sa žiadny produkt'); return; }
+  if (fActive() && !fMatch(p)) { fClear(); setTimeout(() => toast('Filtre zrušené – produkt im nevyhovoval'), 50); }
+  const b = document.querySelector(`[data-p="${p.id}"]`); b.scrollIntoView({behavior: 'smooth', block: 'center'});
+  b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+};
+$('#expBtn').onclick = () => { closeAll(); const o = $('#exPgF'), act = fActive(); o.disabled = !act;
+  o.textContent = act ? `Titulná + strany podľa filtra (${1 + [...fPages].filter(n => n !== 1).length} str.)` : 'Titulná + strany podľa filtra (najprv nastavte filter)';
+  if (!act && $('#exPg').value === 'flt') { $('#exPg').value = 'all'; $('#exFL').hidden = $('#exTL').hidden = true; } $('#exMsg').textContent = ''; $('#exPr').hidden = true; $('#ex').hidden = false; getDL().then(d => { if (!d) $('#exMsg').textContent = 'Sťahovanie nie je v tomto zobrazení dostupné – otvorte aplikáciu v prehliadači na počítači.'; }); };
+$('#exNo').onclick = () => { cancel = true; $('#ex').hidden = true; };
+$('#exGo').onclick = runExport;
+$('#exPg').onchange = () => { const r = $('#exPg').value === 'rng'; $('#exFL').hidden = $('#exTL').hidden = !r; };
+document.querySelectorAll('input[name=fmt]').forEach(r => r.onchange = () => { $('#exDL').hidden = r.value === 'print' && r.checked; });
+let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; closeAll(null, true); } });
+const barEl = $('.bar'), setHH = () => document.documentElement.style.setProperty('--hh', (getComputedStyle(barEl).position === 'sticky' ? barEl.offsetHeight : 0) + 'px');
+new ResizeObserver(setHH).observe(barEl); setHH();
+
+/* ---------- start ---------- */
+load();
+fetch('data/products.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  P = d; P.forEach(p => byId[p.id] = p); init(); build(); refresh();
+  autoUnlock().then(ok => { if (ok) { S.mode = 'partner'; refresh(); } });
+  if (location.hash && document.querySelector(location.hash)) document.querySelector(location.hash).scrollIntoView();
+}).catch(e => { $('#loading').textContent = 'Katalóg sa nepodarilo načítať (' + e.message + '). Obnovte stránku.'; });
+getDL();
+}
+</script>
+</body>
+</html>

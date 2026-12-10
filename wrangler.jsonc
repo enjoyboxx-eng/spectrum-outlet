@@ -1,0 +1,8 @@
+{
+  // Cloudflare: static site, served straight from the public/ folder (no build step)
+  "name": "spectrum-outlet",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./public"
+  }
+}
